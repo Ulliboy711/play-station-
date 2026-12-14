@@ -196,3 +196,55 @@ aside > .more-tab {
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 }
+
+#settings {
+  max-width: 800px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#settings section, #settings .switch-row {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 2vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+#settings h3 { margin: 0; font-size: 17px; }
+#settings .social {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+#settings .switch-row label {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  cursor: pointer;
+  font-weight: 600;
+}
+#settings input[type="checkbox"] {
+  appearance: none;
+  flex: 0 0 44px;
+  height: 26px;
+  padding: 3px;
+  border: none;
+  border-radius: 20px;
+  background: #556071;
+  cursor: pointer;
+}
+#settings input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+}
+#settings input:checked { background: var(--blue); }
+#settings input:checked::before { transform: translateX(18px); }
+#settings small { line-height: 1.5; color: #aebad0; }
+#settings .settings-actions {
+  display: flex;
+  justify-content: end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
