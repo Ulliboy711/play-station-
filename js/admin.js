@@ -457,8 +457,8 @@ const fields = {
     address: t("Olib ketish manzili", "Адрес самовывоза"),
     delivery_fee: delivery + " · UZS",
     card_info: t(
-      "Karta uchun ochiq to‘lov yo‘riqnomasi",
-      "Публичные инструкции по оплате",
+      "Karta raqami va egasi",
+      "Номер карты и имя владельца",
     ),
     open: t("Buyurtma qabul qilish", "Принимать заказы"),
   },
@@ -491,7 +491,9 @@ function field(k, label, r) {
     input = `<select name="category_id" ${page === "products" ? "required" : ""}><option value="">—</option>${data.categories.map((c) => `<option value="${c.id}" ${r[k] === c.id ? "selected" : ""}>${esc(name(c))}</option>`).join("")}</select>`;
   else if (nums.includes(k))
     input = `<input name="${k}" type="number" min="${k === "price" ? 100 : k === "percent" ? 1 : 0}" max="${{ discount: 99, percent: 99, stock: 1000000, delivery_fee: 10000000 }[k] || 1000000000}" value="${value || (k === "price" ? "" : "0")}" ${required}>`;
-  else if (k.startsWith("description") || k === "card_info")
+  else if (k === "card_info")
+    input = `<textarea name="card_info" rows="3" maxlength="4000" placeholder="8600 XXXX XXXX XXXX&#10;Ali V.">${value}</textarea><small>${t("Mijozlar bu ma’lumotni ko‘radi. PIN va CVV yozmang. Karta orqali to‘lovni o‘chirish uchun maydonni bo‘sh qoldiring.", "Эти данные видны покупателям. Не указывайте PIN и CVV. Оставьте поле пустым, чтобы отключить оплату картой.")}</small>`;
+  else if (k.startsWith("description"))
     input = `<textarea name="${k}" maxlength="4000">${value}</textarea>`;
   else
     input = `<input name="${k}" type="${k === "expires" ? "date" : "text"}" value="${value}" maxlength="${page === "categories" ? 90 : 140}" ${required} ${k === "code" && r.code ? "readonly" : ""} ${k === "code" ? 'pattern="[A-Za-z0-9_\\-]{3,32}"' : ""}>`;
