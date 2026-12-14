@@ -178,14 +178,16 @@ async function refresh() {
     const actions =
       page === "dashboard"
         ? button("csv", "CSV", "download")
-        : page === "orders"
+        : ["orders", "store_settings"].includes(page)
           ? ""
-          : page === "store_settings"
-            ? button("edit", t("Tahrirlash", "Изменить"), "settings", 1)
-            : button("edit", t("Qo‘shish", "Добавить"), "plus", "", "blue");
+          : button("edit", t("Qo‘shish", "Добавить"), "plus", "", "blue");
     $("main").innerHTML =
       `<div class="row"><h2>${tabs[page][0]}</h2><span id="live">${live ? "● Live" : "○"}</span>${actions}${button("refresh", "", "refresh-cw")}</div>` +
-      (page === "dashboard" ? dashboard() : table());
+      (page === "dashboard" ? dashboard()
+        : page === "store_settings" ? settingsForm(data.store_settings[0] || {})
+        : table());
+    if (page === "store_settings")
+      bindEditor($("#settings"), page, data.store_settings[0] || {});
     draw();
   } catch (e) {
     warn(e);
@@ -298,13 +300,7 @@ function table() {
     ],
     promo_codes: ["Code", "%", t("Muddat", "Срок"), active],
     banners: ["", "UZ", "RU", group, active],
-    store_settings: [
-      "Telegram",
-      "Instagram",
-      t("Manzil", "Адрес"),
-      delivery,
-      t("Savdo", "Продажи"),
-    ],
+
   }[page];
   return `<div class="table"><table><thead><tr>${labels.map((h) => "<th>" + h + "</th>").join("")}<th></th></tr></thead><tbody>${data[
     page
@@ -345,14 +341,7 @@ function table() {
         case "promo_codes":
           cells = [r.code, r.percent, r.expires || "—", on];
           break;
-        default:
-          cells = [
-            r.telegram,
-            r.instagram,
-            r.address,
-            money(r.delivery_fee),
-            r.open ? yes : no,
-          ];
+
       }
       return (
         "<tr>" +
@@ -420,7 +409,7 @@ function submit(f, action) {
     b.disabled = true;
     try {
       if ((await action(f)) === false) return;
-      $("dialog").close();
+      if (f.closest("dialog")) $("dialog").close();
       await refresh();
       toast(t("Saqlandi", "Сохранено"));
     } catch (err) {
@@ -508,6 +497,26 @@ async function upload(file) {
   );
   return path;
 }
+function settingsForm(r) {
+  const input = (key) => field(key, fields.store_settings[key], r);
+  return `<form id="settings">
+    <div class="switch-row">${input("open")}</div>
+    <section><h3>${t("Aloqa", "Контакты")}</h3>
+      ${input("phone")}
+      <div class="social">${input("telegram")}${input("instagram")}</div>
+    </section>
+    <section><h3>${t("Yetkazish va olib ketish", "Доставка и самовывоз")}</h3>
+      ${input("address")}${input("delivery_fee")}
+    </section>
+    <section><h3>${t("Karta orqali to‘lov", "Оплата картой")}</h3>
+      ${input("card_info")}
+    </section>
+    <div class="settings-actions">
+      <button type="reset">${t("Bekor qilish", "Отменить")}</button>
+      <button type="submit" class="blue">${save}</button>
+    </div>
+  </form>`;
+}
 function edit(r = {}) {
   if (page === "orders") return order(r);
   const tableName = page,
@@ -526,7 +535,11 @@ function edit(r = {}) {
         "",
       )}${pics.map((s, i) => `<label><input type="checkbox" name="remove" value="${i}"><img src="${img(s)}" alt="">${remove}</label>`).join("")}${files}<button class="blue">${save}</button></form>`,
   );
-  submit($("#edit"), async (f) => {
+  bindEditor($("#edit"), tableName, r, pics);
+}
+function bindEditor(form, tableName, r, pics = []) {
+  const product = tableName === "products", banner = tableName === "banners";
+  submit(form, async (f) => {
     const fd = new FormData(f),
       row = {};
     for (const k in fields[tableName]) {
