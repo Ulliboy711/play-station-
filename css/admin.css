@@ -127,24 +127,72 @@ label img {
   font-size: 12px;
   color: var(--muted);
 }
+aside > .more-tab {
+  display: none;
+}
+.more-list {
+  display: grid;
+  gap: 8px;
+}
+.more-list button {
+  justify-content: flex-start;
+}
+.more-list .brand {
+  margin: 12px auto 0;
+}
 @media (max-width: 850px) {
   #root:has(aside) {
     display: block;
   }
+  aside > .brand,
+  aside > .extra-links {
+    display: none;
+  }
   aside {
-    display: flex;
-    align-items: center;
-    overflow: auto;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
     min-height: 0;
-    padding: 8px;
+    border-top: 1px solid var(--border);
+    padding: 6px max(4px, env(safe-area-inset-right))
+      calc(6px + env(safe-area-inset-bottom))
+      max(4px, env(safe-area-inset-left));
   }
-  aside button {
-    white-space: nowrap;
+  aside > .more-tab,
+  aside > button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: clamp(10px, 2.9vw, 13px);
+    padding: 7px 1px;
+    gap: 5px;
+    min-height: 58px;
+    line-height: 1.3;
+    color: #aebad0;
+    margin: 0;
   }
-  aside .brand {
-    margin: 0 8px;
+  aside > button svg {
+    width: 22px;
+    height: 22px;
+  }
+  aside > button.active {
+    color: #82b2ff;
+    background: #192b49;
   }
   main {
-    padding: 18px 12px;
+    padding: 18px 12px calc(96px + env(safe-area-inset-bottom));
+  }
+  html {
+    scroll-padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  dialog:has(.more-list) {
+    margin: auto auto 0;
+    width: min(100%, 540px);
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 }

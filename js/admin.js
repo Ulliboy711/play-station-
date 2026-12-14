@@ -92,6 +92,34 @@ function login() {
     }
   };
 }
+const primary = ["dashboard", "orders", "products"];
+const moreLabel = t("Ko‘proq", "Ещё");
+function secondaryMenu() {
+  return (
+    Object.entries(tabs)
+      .filter(([k]) => !primary.includes(k))
+      .map(([k, [title, i]]) =>
+        button("page", title, i, k, k === page ? "active" : ""),
+      )
+      .join("") +
+    button("lang", ru ? "UZ" : "RU", "globe") +
+    button("exit", t("Chiqish", "Выйти"), "log-out")
+  );
+}
+function renderShell() {
+  const links = primary.map((k) => button("page", ...tabs[k], k)).join("");
+  $("#root").innerHTML =
+    `<aside>${brand}${links}<div class="extra-links">${secondaryMenu()}</div>${button("more", moreLabel, "menu", "", "more-tab")}</aside><main></main>`;
+}
+function highlightPage() {
+  document.querySelectorAll("aside button").forEach((b) => {
+    const current =
+      b.dataset.do === "more" ? !primary.includes(page) : b.dataset.id === page;
+    b.classList.toggle("active", current);
+    if (current) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+}
 async function start(user) {
   if (!user) return login();
   const profile = await query(
@@ -102,11 +130,7 @@ async function start(user) {
     login();
     throw Error("admin");
   }
-  $("#root").innerHTML = `<aside>${brand}${Object.entries(tabs)
-    .map(([k, [title, i]]) => button("page", title, i, k))
-    .join(
-      "",
-    )}${button("lang", ru ? "UZ" : "RU", "globe")}${button("exit", t("Chiqish", "Выйти"), "log-out")}</aside><main></main>`;
+  renderShell();
   draw();
   channel = db
     .channel("orders-admin")
@@ -127,9 +151,7 @@ async function start(user) {
 }
 async function refresh() {
   const ticket = ++seq;
-  document
-    .querySelectorAll("aside button")
-    .forEach((b) => b.classList.toggle("active", b.dataset.id === page));
+  highlightPage();
   const list = {
     dashboard: ["orders", "products"],
     products: ["categories", "products"],
@@ -559,6 +581,13 @@ document.addEventListener("click", async (e) => {
     k = idKey(page),
     r = data[page]?.find((o) => String(o[k]) === id);
   try {
+    if (a === "more") {
+      modal(
+        moreLabel,
+        `<div class="more-list">${secondaryMenu()}${brand}</div>`,
+      );
+      return;
+    }
     if (a === "lang") {
       localStorage.lang = ru ? "uz" : "ru";
       location.reload();
@@ -569,6 +598,10 @@ document.addEventListener("click", async (e) => {
       location.reload();
     }
     if (a === "page" || a === "refresh") {
+      if (a === "page") {
+        if ($("dialog").open) $("dialog").close();
+        window.scrollTo(0, 0);
+      }
       page = id || page;
       await refresh();
     }
